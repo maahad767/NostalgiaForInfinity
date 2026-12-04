@@ -70,7 +70,7 @@ class NostalgiaForInfinityX8(IStrategy):
   INTERFACE_VERSION = 3
 
   def version(self) -> str:
-    return "v18.0.368"
+    return "v18.0.371"
 
   stoploss = -0.99
 
@@ -8924,6 +8924,8 @@ class NostalgiaForInfinityX8(IStrategy):
             & ((rsi_3_15m_gt_35) | (aroonu_14_1h_lt_90) | (roc_9_4h_lt_100))
             # 15m down move, 4h high, 1d overbought
             & ((rsi_3_15m_gt_35) | (aroonu_14_4h_lt_80) | (roc_9_1d_lt_200))
+            # 15m down move, 4h high, 1d high & overbought
+            & ((rsi_3_15m_gt_35) | (aroonu_14_4h_lt_90) | (aroonu_14_1d_lt_100) | (roc_9_1d_lt_40))
             # 15m down move, 1h high, 1d downtrend
             & ((rsi_3_15m_gt_35) | (stochrsi_k_1h_lt_90) | roc_9_1d_gt_neg_50)
             # 15m down move, 4h high & overbought
@@ -33077,6 +33079,8 @@ class NostalgiaForInfinityX8(IStrategy):
             & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_35) | (rsi_3_1d_gt_40) | (aroonu_14_1h_gt_10) | (aroonu_14_4h_gt_30))
             # 15m & 4h down move, 1h low, 4h oversold
             & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_40) | (aroonu_14_1h_gt_30) | (roc_9_4h_gt_neg_20))
+            # 15m & 4h down move, 1h low, 1d oversold
+            & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_40) | (aroonu_14_1h_gt_30) | (roc_9_1d_gt_neg_15))
             # 15m & 1d down move, 15m & 1d low
             & ((rsi_3_15m_gt_15) | (rsi_3_1d_gt_15) | (aroonu_14_15m_gt_10) | (aroonu_14_1d_gt_20))
             # 15m & 1d down move, 1h & 1d low
@@ -33217,6 +33221,8 @@ class NostalgiaForInfinityX8(IStrategy):
             & ((rsi_3_15m_gt_20) | (rsi_3_1d_gt_30) | (aroonu_14_15m_gt_0) | (aroonu_14_1h_gt_0) | (aroonu_14_1d_gt_0))
             # 15m & 1d down move, 1d low, 1d oversold
             & ((rsi_3_15m_gt_20) | (rsi_3_1d_gt_30) | (aroonu_14_1d_gt_0) | (roc_9_1d_gt_neg_10))
+            # 15m & 1d down move, 4h oversold, 4h low
+            & ((rsi_3_15m_gt_20) | (rsi_3_1d_gt_30) | (aroond_14_4h_lt_70) | (stochrsi_k_4h_gt_20))
             # 15m down move, 15m & 1d oversold, 1d low
             & ((rsi_3_15m_gt_20) | (aroond_14_15m_lt_100) | (aroond_14_1d_lt_90) | (stochrsi_k_1d_gt_30))
             # 15m down move, 1h & 1d low
