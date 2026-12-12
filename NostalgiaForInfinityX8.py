@@ -70,7 +70,7 @@ class NostalgiaForInfinityX8(IStrategy):
   INTERFACE_VERSION = 3
 
   def version(self) -> str:
-    return "v18.1.37"
+    return "v18.1.39"
 
   stoploss = -0.99
 
@@ -743,12 +743,12 @@ class NostalgiaForInfinityX8(IStrategy):
   legacy_system_bad_trade_exit_enable = False
   # Also assess a losing residual when realized gains keep the whole trade nonnegative.
   inclusive_bad_trade_exit_enable = False
-  bad_trade_controller_structure_break_exit_enable = True
+  bad_trade_controller_structure_break_exit_enable = False
   bad_trade_controller_structure_break_ema_gap_pct = 35.0
   bad_trade_controller_structure_break_min_adverse_move_pct = 25.0
   # Daily candles the EMA 50 and EMA 200 must already have before the structure break reads them
   bad_trade_controller_structure_break_ema_min_age_days = 30
-  bad_trade_controller_stale_exit_enable = True
+  bad_trade_controller_stale_exit_enable = False
   bad_trade_controller_stale_min_age_days = 100.0
   bad_trade_controller_stale_max_daily_range_pct = 7.0
   bad_trade_controller_stale_min_adverse_move_pct = 10.0
@@ -4401,7 +4401,7 @@ class NostalgiaForInfinityX8(IStrategy):
     vol_rel_col = np.divide(volume_np, _vol_ma, out=np.full_like(_vol_ma, np.nan), where=_vol_ma > 0)
 
     # =========================================================================
-    # Pump hunter — signal 171 (experimental): rolling 24h return + relative volume + first-fire dedup
+    # Pump hunter — signal 171: rolling 24h return + relative volume + first-fire dedup
     # =========================================================================
     _ph_prev_max = np_shift(close_max_48, 1)
     _ph_cross = ((close_np > _ph_prev_max) & (_eng_pc <= _ph_prev_max)).astype(float)
@@ -4425,7 +4425,7 @@ class NostalgiaForInfinityX8(IStrategy):
     mrb_bull_col = ((close_np > open_np) & (_mrb_body_ratio > 0.9) & (_mrb_body_pct > 0.005)).astype(float)
     mrb_bear_col = ((close_np < open_np) & (_mrb_body_ratio > 0.9) & (_mrb_body_pct > 0.005)).astype(float)
     # =========================================================================
-    # Dump hunter — signal 669 (experimental): mirror of the pump hunter (171)
+    # Dump hunter — signal 669: mirror of the pump hunter (171)
     # =========================================================================
     dh_prev_min_col = np_shift(close_min_48, 1)
     _pb_body = body
@@ -5783,6 +5783,8 @@ class NostalgiaForInfinityX8(IStrategy):
       & ((rsi_3_15m_gt_3) | (rsi_3_1h_gt_5) | (rsi_3_4h_gt_15) | (roc_9_15m_gt_neg_10) | (roc_9_1h_gt_neg_20))
       # 15m & 1h & 4h down move, 15m high
       & ((rsi_3_15m_gt_3) | (rsi_3_1h_gt_20) | (rsi_3_4h_gt_25) | (stochrsi_k_15m_lt_90))
+      # 15m & 1h & 4h down move, 15m downtrend, 1d high
+      & ((rsi_3_15m_gt_3) | (rsi_3_1h_gt_40) | (rsi_3_1d_gt_40) | (cmf_20_15m_gt_neg_0_50) | (aroonu_14_1d_lt_70))
       # 15m & 4h & 1d down move, 15m & 1d downtrend
       & ((rsi_3_15m_gt_3) | (rsi_3_4h_gt_10) | (rsi_3_1d_gt_15) | (roc_9_15m_gt_neg_10) | (roc_9_1d_gt_neg_10))
       # 15m & 1h & 4h down move, 4h still high, 1h high
@@ -5803,6 +5805,8 @@ class NostalgiaForInfinityX8(IStrategy):
       & ((rsi_3_15m_gt_25) | (rsi_3_1h_gt_30) | (rsi_3_4h_gt_40) | (aroonu_14_4h_lt_70) | (aroonu_14_1d_lt_100))
       # 15m & 1d down move, 15m high, 1d overbought
       & ((rsi_3_15m_gt_20) | (rsi_3_1d_gt_40) | (stochrsi_k_15m_lt_90) | (roc_9_1d_lt_50))
+      # 15m & 1h & 4h down move, 4h high, 15m downtrend
+      & ((rsi_3_15m_gt_35) | (rsi_3_1h_gt_35) | (rsi_3_4h_gt_50) | (aroonu_14_4h_lt_70) | (roc_9_15m_gt_neg_10))
       # 15m & 1h down move, 4h high, 4h & 1d overbought
       & ((rsi_3_15m_gt_40) | (rsi_3_1h_gt_45) | (aroonu_14_4h_lt_80) | (roc_9_4h_lt_40) | (roc_9_1d_lt_80))
       # 1h & 4h down move, 4h still high, 1h downtrend
@@ -5833,6 +5837,8 @@ class NostalgiaForInfinityX8(IStrategy):
       & ((rsi_3_1h_gt_60) | (rsi_3_4h_gt_65) | (stochrsi_k_15m_lt_80) | (roc_9_4h_lt_20) | (roc_9_1d_lt_30))
       # 1h down move, 1h & 4h & 1d high, 4h overbought
       & ((rsi_3_1h_gt_60) | (aroonu_14_1h_lt_90) | (aroonu_14_4h_lt_100) | (aroonu_14_1d_lt_100) | (roc_9_4h_lt_20))
+      # 4h & 1d down move, 1h downtrend, 15m high, 1d downtrend
+      & ((rsi_3_4h_gt_5) | (rsi_3_1d_gt_5) | (cmf_20_1h_gt_neg_0_30) | (stochrsi_k_15m_lt_70) | (roc_9_1d_gt_neg_25))
       # 4h & 1d down move, 4h downtrend, 1d high, 4h downtrend
       & ((rsi_3_4h_gt_30) | (rsi_3_1d_gt_40) | (cmf_20_4h_gt_neg_0_40) | (aroonu_14_1d_lt_70) | (roc_9_4h_gt_neg_15))
       # 4h & 1d down move, 1d high, 4h & 1d overbought
@@ -5863,8 +5869,10 @@ class NostalgiaForInfinityX8(IStrategy):
 
     # Global protections Short
     df["protections_short_global"] = (
+      # 15m & 1h & 4h down move, 4h low, 1d downtrend not confirmed
+      ((rsi_3_15m_gt_25) | (rsi_3_1h_gt_25) | (rsi_3_4h_gt_25) | (aroonu_14_4h_gt_0) | (stochrsi_k_1d_lt_70))
       # 15m & 1h down move, 4h & 1d low, 4h downtrend not confirmed
-      ((rsi_3_15m_gt_25) | (rsi_3_1h_gt_25) | (aroonu_14_4h_gt_0) | (aroonu_14_1d_gt_0) | (stochrsi_k_4h_lt_70))
+      & ((rsi_3_15m_gt_25) | (rsi_3_1h_gt_25) | (aroonu_14_4h_gt_0) | (aroonu_14_1d_gt_0) | (stochrsi_k_4h_lt_70))
       # 15m & 1h up move, 15m & 1h uptrend, 1d uptrend
       & ((rsi_3_15m_lt_90) | (rsi_3_1h_lt_70) | (aroonu_14_15m_lt_100) | (aroonu_14_1h_lt_100) | (roc_9_1d_lt_10))
       # 1h & 4h & 1d down move, 1h & 4h low
@@ -10601,6 +10609,8 @@ class NostalgiaForInfinityX8(IStrategy):
             & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_40) | aroonu_14_4h_lt_80)
             # 15m & 4h down move, 1d overbought
             & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_40) | (roc_9_1d_lt_40))
+            # 15m & 4h down move, 15m & 4h still high
+            & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_45) | (stochrsi_k_15m_lt_40) | (stochrsi_k_4h_lt_50))
             # 15m & 4h down move, 1d overbought
             & ((rsi_3_15m_gt_15) | (rsi_3_4h_gt_45) | (roc_9_1d_lt_80))
             # 15m & 4h down move, 4h high
@@ -23366,6 +23376,8 @@ class NostalgiaForInfinityX8(IStrategy):
             & ((rsi_3_15m_gt_20) | (rsi_3_1h_gt_30) | (rsi_3_4h_gt_60) | (rsi_3_1d_gt_60) | (aroonu_14_15m_lt_50))
             # 15m & 1h down move, 15m still high, 1h high
             & ((rsi_3_15m_gt_20) | (rsi_3_1h_gt_35) | (aroonu_14_15m_lt_40) | (aroonu_14_1h_lt_85))
+            # 15m & 1h down move, 15m high, 1d downtrend
+            & ((rsi_3_15m_gt_20) | (rsi_3_1h_gt_40) | (aroonu_14_15m_lt_60) | (roc_9_1d_gt_neg_20))
             # 15m & 1h down move, 4h still high, 1h high
             & ((rsi_3_15m_gt_20) | (rsi_3_1h_gt_45) | (rsi_14_4h_lt_40) | (stochrsi_k_1h_lt_80))
             # 15m & 1h down move, 4h high & overbought
@@ -25932,7 +25944,7 @@ class NostalgiaForInfinityX8(IStrategy):
             & (close > np_shift(high_px, 1))
           )
 
-        # Condition #171 - Pump hunter (Long, experimental, RAW — ignition candle rider).
+        # Condition #171 - Pump hunter (Long, RAW — ignition candle rider).
         if long_entry_condition_index == 171:
           # Protections
           long_entry_logic.append(num_empty_288 <= allowed_empty_candles_288)
@@ -37648,7 +37660,7 @@ class NostalgiaForInfinityX8(IStrategy):
             & (close < ib_mother_l)
           )
 
-        # Condition #669 - Dump hunter (Short, experimental, RAW — crash ignition, mirror of 171).
+        # Condition #669 - Dump hunter (Short, RAW — crash ignition, mirror of 171).
         if short_entry_condition_index == 669:
           # Protections
           short_entry_logic.append(num_empty_288 <= allowed_empty_candles_288)
